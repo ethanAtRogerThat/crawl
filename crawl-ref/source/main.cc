@@ -2065,35 +2065,44 @@ void process_command(command_type cmd, command_type prev_cmd)
     if (cmd == CMD_PAUSE_GAME)
     {
         crawl_state.pause_game();
-        PauseMenu pause_menu;
-        pause_menu.show();
         
-        switch (pause_menu.selected_cmd)
+        while (true)
         {
-        case CMD_NO_CMD:
-            // Resume game
-            crawl_state.unpause_game();
-            return;
-        case CMD_DISPLAY_CHARACTER_STATUS:
-            pause_menu.show_character_stats();
-            crawl_state.unpause_game();
-            return;
-        case CMD_SAVE_GAME_NOW:
-            crawl_state.unpause_game();
-            cmd = CMD_SAVE_GAME_NOW;
-            break;
-        case CMD_QUIT:
-            crawl_state.unpause_game();
-            cmd = CMD_QUIT;
-            break;
-        case CMD_SHOW_KEYBINDS:
-            pause_menu.show_keybinds();
-            crawl_state.unpause_game();
-            return;
-        default:
-            crawl_state.unpause_game();
-            return;
+            PauseMenu pause_menu;
+            pause_menu.show();
+            
+            switch (pause_menu.selected_cmd)
+            {
+            case CMD_NO_CMD:
+                // Resume game
+                crawl_state.unpause_game();
+                return;
+            case CMD_DISPLAY_CHARACTER_STATUS:
+                pause_menu.show_character_stats();
+                redraw_screen();
+                update_screen();
+                // Continue to show pause menu again
+                break;
+            case CMD_SAVE_GAME_NOW:
+                crawl_state.unpause_game();
+                cmd = CMD_SAVE_GAME_NOW;
+                goto after_pause_menu;
+            case CMD_QUIT:
+                crawl_state.unpause_game();
+                cmd = CMD_QUIT;
+                goto after_pause_menu;
+            case CMD_SHOW_KEYBINDS:
+                pause_menu.show_keybinds();
+                redraw_screen();
+                update_screen();
+                // Continue to show pause menu again
+                break;
+            default:
+                crawl_state.unpause_game();
+                return;
+            }
         }
+        after_pause_menu:;
     }
 
     switch (cmd)
